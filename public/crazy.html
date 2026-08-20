@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node Route Lab</title>
+    <style>
+        :root {
+            --ink: #172331;
+            --muted: #66717c;
+            --paper: #f4f0e8;
+            --panel: #fffdf8;
+            --line: #d9d1c5;
+            --teal: #087f80;
+            --teal-dark: #075b61;
+            --coral: #d85d4d;
+            --yellow: #e7b94e;
+            --shadow: 0 18px 50px rgba(35, 44, 48, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: Georgia, "Times New Roman", serif;
+            background: var(--paper);
+            background-image: linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        a, button, input { font: inherit; }
+        a { color: inherit; }
+
+        .shell { width: min(1120px, calc(100% - 40px)); margin: auto; padding: 28px 0 52px; }
+
+        .topbar, .hero, .route-section, footer { background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 22px; }
+        .brand { color: var(--teal-dark); font-size: 1.2rem; font-weight: bold; letter-spacing: .04em; text-decoration: none; }
+        .brand span { color: var(--coral); }
+        nav { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: .9rem; }
+        nav a { text-decoration: none; }
+        nav a:hover, nav a:focus-visible { color: var(--teal); }
+
+        .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 42px; margin-top: 22px; padding: clamp(28px, 5vw, 64px); overflow: hidden; }
+        .kicker { margin: 0 0 14px; color: var(--coral); font-size: .78rem; font-weight: bold; letter-spacing: .16em; text-transform: uppercase; }
+        h1 { max-width: 680px; margin: 0; font-size: clamp(2.8rem, 7vw, 6rem); line-height: .92; letter-spacing: -.05em; }
+        .hero h1 em { color: var(--teal); font-style: normal; }
+        .intro { max-width: 610px; margin: 22px 0 0; color: var(--muted); font-family: Arial, sans-serif; font-size: 1rem; line-height: 1.7; }
+
+        .terminal { align-self: center; padding: 22px; color: #eaf7f1; background: var(--ink); border: 7px solid #d3c7b6; box-shadow: 12px 12px 0 var(--yellow); font-family: "Courier New", monospace; transform: rotate(2deg); }
+        .terminal-bar { display: flex; gap: 7px; margin-bottom: 22px; }
+        .terminal-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); }
+        .terminal-bar i:nth-child(2) { background: var(--yellow); }
+        .terminal-bar i:nth-child(3) { background: #78b995; }
+        .terminal p { margin: 12px 0; font-size: .85rem; line-height: 1.5; }
+        .terminal .ok { color: #8ed5ab; }
+        .terminal .route { color: #f5c96d; }
+
+        .route-section { margin-top: 22px; padding: 28px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+        h2 { margin: 0; color: var(--teal-dark); font-size: 1.8rem; }
+        .section-heading p { margin: 0; color: var(--muted); font-family: Arial, sans-serif; font-size: .9rem; }
+        .route-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .route-card { display: flex; min-height: 170px; flex-direction: column; padding: 19px; border: 1px solid var(--line); background: #fbf8f1; }
+        .method { align-self: start; padding: 4px 7px; color: white; background: var(--teal); font-family: Arial, sans-serif; font-size: .68rem; font-weight: bold; letter-spacing: .08em; }
+        .method.post { background: var(--coral); }
+        .route-card h3 { margin: 15px 0 7px; font-size: 1.25rem; }
+        .route-card p { flex: 1; margin: 0 0 16px; color: var(--muted); font-family: Arial, sans-serif; font-size: .85rem; line-height: 1.45; }
+        .button { display: inline-block; width: fit-content; padding: 10px 14px; color: white; background: var(--teal-dark); border: 2px solid var(--teal-dark); font-family: Arial, sans-serif; font-size: .82rem; font-weight: bold; text-decoration: none; cursor: pointer; }
+        .button:hover, .button:focus-visible { color: var(--teal-dark); background: transparent; }
+        .button.secondary { color: var(--teal-dark); background: transparent; }
+        .button.secondary:hover, .button.secondary:focus-visible { color: white; background: var(--teal-dark); }
+
+        .checklist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+        .check { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: var(--muted); background: #f3eee5; font-family: Arial, sans-serif; font-size: .82rem; }
+        .check strong { color: var(--teal); font-size: 1.1rem; }
+        footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 22px; padding: 18px 22px; color: var(--muted); font-family: Arial, sans-serif; font-size: .8rem; }
+
+        dialog { width: min(410px, calc(100% - 32px)); padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+        dialog::backdrop { background: rgba(23, 35, 49, .55); }
+        .dialog-content { padding: 26px; }
+        .dialog-content h2 { margin-bottom: 8px; }
+        .dialog-content p { color: var(--muted); font-family: Arial, sans-serif; font-size: .9rem; }
+        label { display: block; margin: 20px 0 7px; font-family: Arial, sans-serif; font-size: .85rem; font-weight: bold; }
+        input { width: 100%; padding: 12px; color: var(--ink); background: white; border: 1px solid var(--line); }
+        .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+        @media (max-width: 800px) {
+            .shell { width: min(100% - 24px, 620px); padding-top: 12px; }
+            .topbar, .section-heading, footer { align-items: flex-start; flex-direction: column; }
+            .hero { grid-template-columns: 1fr; gap: 30px; padding: 34px 24px; }
+            .terminal { max-width: 430px; width: 100%; justify-self: center; }
+            .route-grid, .checklist { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <a class="brand" href="/"><span>NODE</span> ROUTE LAB</a>
+            <nav aria-label="Primary navigation">
+                <a href="/">Home</a>
+                <a href="/home">EJS Home</a>
+                <a href="/name">Name Counter</a>
+            </nav>
+        </header>
+
+        <section class="hero" aria-labelledby="page-title">
+            <div>
+                <p class="kicker">Express learning server</p>
+                <h1 id="page-title">Test the <em>routes</em> you built.</h1>
+                <p class="intro">A practical control panel for this Node.js project. Use the buttons below to exercise static pages, Express routes, HTML forms, EJS rendering, and route-specific middleware.</p>
+            </div>
+            <div class="terminal" aria-label="Server status">
+                <div class="terminal-bar"><i></i><i></i><i></i></div>
+                <p><span class="ok">server</span> listening on<br><span class="route">http://localhost:3000</span></p>
+                <p><span class="ok">middleware</span> loaded: morgan</p>
+                <p><span class="ok">parsers</span> urlencoded + json</p>
+            </div>
+        </section>
+
+        <section class="route-section" aria-labelledby="routes-title">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">Available endpoints</p>
+                    <h2 id="routes-title">Route explorer</h2>
+                </div>
+                <p>Each action maps to a real route in <strong>index.js</strong>.</p>
+            </div>
+
+            <div class="route-grid">
+                <article class="route-card">
+                    <span class="method">GET /profile</span>
+                    <h3>Profile page</h3>
+                    <p>Test a simple Express route using <code>res.send()</code>.</p>
+                    <a class="button" href="/profile">Open profile</a>
+                </article>
+                <article class="route-card">
+                    <span class="method">GET /about</span>
+                    <h3>About page</h3>
+                    <p>Visit another text response and follow its link back home.</p>
+                    <a class="button" href="/about">Open about</a>
+                </article>
+                <article class="route-card">
+                    <span class="method post">GET + POST /form</span>
+                    <h3>Contact form</h3>
+                    <p>Submit URL-encoded name and email data to <code>/submit</code>.</p>
+                    <a class="button" href="/form">Try form</a>
+                </article>
+                <article class="route-card">
+                    <span class="method post">GET + POST /name</span>
+                    <h3>EJS name counter</h3>
+                    <p>Render an EJS form, submit two fields, and display the letter count.</p>
+                    <a class="button" href="/name">Count letters</a>
+                </article>
+                <article class="route-card">
+                    <span class="method">GET /home</span>
+                    <h3>EJS data demo</h3>
+                    <p>See locals, an if/else block, a loop, escaped values, and a footer include.</p>
+                    <a class="button" href="/home">Open EJS view</a>
+                </article>
+                <article class="route-card">
+                    <span class="method post">POST /secret</span>
+                    <h3>Protected page</h3>
+                    <p>Run the route-specific authentication middleware with the demo password.</p>
+                    <button class="button secondary" type="button" id="secret-button">Check password</button>
+                </article>
+            </div>
+
+            <div class="checklist" aria-label="Project concepts covered">
+                <div class="check"><strong>01</strong> Middleware order</div>
+                <div class="check"><strong>02</strong> Request body parsing</div>
+                <div class="check"><strong>03</strong> EJS server rendering</div>
+            </div>
+        </section>
+
+        <footer>
+            <span>Learning by sending real requests.</span>
+            <span>Node.js + Express + EJS</span>
+        </footer>
+    </main>
+
+    <dialog id="secret-dialog">
+        <div class="dialog-content">
+            <h2>Protected route</h2>
+            <p>The middleware expects a password in <code>req.body.password</code>.</p>
+            <form method="post" action="/secret">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password">
+                <div class="dialog-actions">
+                    <button class="button secondary" type="button" id="cancel-button">Cancel</button>
+                    <button class="button" type="submit">Send request</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <script>
+        // Use a native dialog so the protected route receives a normal POST form body.
+        const secretDialog = document.querySelector("#secret-dialog");
+        const passwordInput = document.querySelector("#password");
+
+        document.querySelector("#secret-button").addEventListener("click", () => {
+            secretDialog.showModal();
+            passwordInput.focus();
+        });
+
+        document.querySelector("#cancel-button").addEventListener("click", () => {
+            secretDialog.close();
+        });
+    </script>
+</body>
+</html>

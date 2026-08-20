@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Counter | Node Route Lab</title>
+    <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+    <main class="site-shell">
+        <header class="site-header">
+            <a class="brand" href="/"><span>NODE</span> ROUTE LAB</a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="/">Dashboard</a>
+                <a href="/home">EJS Home</a>
+                <a href="/form">Contact Form</a>
+            </nav>
+        </header>
+
+        <section class="content-panel form-panel">
+            <p class="kicker">GET + POST /name · EJS form</p>
+            <%# POST /name supplies a nested data local; GET /name renders the blank form. %>
+            <% if (locals.data) { %>
+                <h1>Hello, <%= locals.data.firstname %> <%= locals.data.lastname %>!</h1>
+                <p class="intro">The form data was parsed from the request body and rendered back through the same EJS template.</p>
+                <div class="data-result">
+                    <p><strong>First name:</strong> <%= locals.data.firstname %></p>
+                    <p><strong>Last name:</strong> <%= locals.data.lastname %></p>
+                    <p><strong>Letters excluding spaces:</strong> <%= locals.data.letterCount %></p>
+                </div>
+                <div class="button-row">
+                    <a class="button" href="/name">Try another name</a>
+                    <a class="button secondary" href="/">Back to dashboard</a>
+                </div>
+            <% } else { %>
+                <h1>Count name letters</h1>
+                <p class="intro">Submit a first and last name to see how Express passes form data into an EJS view.</p>
+                <form class="form-grid" action="/name" method="POST">
+                    <label for="firstname">First name
+                        <input type="text" id="firstname" name="firstname" required autocomplete="given-name">
+                    </label>
+                    <label for="lastname">Last name
+                        <input type="text" id="lastname" name="lastname" required autocomplete="family-name">
+                    </label>
+                    <div class="button-row">
+                        <button class="button" type="submit">Count letters</button>
+                        <a class="button secondary" href="/">Cancel</a>
+                    </div>
+                </form>
+            <% } %>
+        </section>
+
+        <%# Keep the footer markup in one partial so all EJS pages stay consistent. %>
+        <%- include('footer.ejs') %>
+    </main>
+    </body>
+</html>
