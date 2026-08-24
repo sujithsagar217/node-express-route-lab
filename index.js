@@ -1,5 +1,5 @@
 import express from "express";
-import { dirname } from "path";
+import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import morgan from "morgan";
 
@@ -7,7 +7,10 @@ import morgan from "morgan";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
+
+app.set("view engine", "ejs");
+app.set("views", join(__dirname, "views"));
 
 // Log HTTP requests in a compact format for debugging and monitoring.
 app.use(morgan("tiny"));
